@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multilingual RAG — Cohere</title>
+<style>
+  :root {
+    --bg:       #07070d;
+    --s1:       #0e0e1a;
+    --s2:       #141424;
+    --border:   #1c1c30;
+    --border2:  #26263d;
+    --coral:    #f97316;
+    --coral-d:  rgba(249,115,22,0.12);
+    --coral-g:  rgba(249,115,22,0.35);
+    --green:    #22c55e;
+    --green-d:  rgba(34,197,94,0.12);
+    --text:     #e2e2f0;
+    --dim:      #5a5a7a;
+    --dim2:     #3a3a55;
+    --en:       #3b82f6;
+    --en-d:     rgba(59,130,246,0.15);
+    --es:       #ec4899;
+    --es-d:     rgba(236,72,153,0.15);
+    --ja:       #a855f7;
+    --ja-d:     rgba(168,85,247,0.15);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ─── Page ───────────────────────────────────────── */
+  .page{
+    max-width:680px;
+    margin:0 auto;
+    padding:52px 24px 80px;
+  }
+
+  /* ─── Hero ───────────────────────────────────────── */
+  .hero{text-align:center;margin-bottom:40px;}
+  .hero-tag{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+    color:var(--coral);margin-bottom:14px;
+  }
+  .hero-tag span{
+    width:6px;height:6px;border-radius:50%;background:var(--coral);
+    animation:blink 2s ease-in-out infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .hero h1{
+    font-size:32px;font-weight:700;letter-spacing:-1px;
+    color:var(--text);line-height:1.15;margin-bottom:10px;
+  }
+  .hero h1 em{font-style:normal;color:var(--coral);}
+  .hero p{font-size:14px;color:var(--dim);line-height:1.6;}
+
+  /* ─── Search ─────────────────────────────────────── */
+  .search-wrap{margin-bottom:36px;}
+  .search-row{display:flex;gap:8px;margin-bottom:10px;}
+  .search-input{
+    flex:1;background:var(--s1);border:1.5px solid var(--border);
+    border-radius:12px;padding:14px 18px;color:var(--text);font-size:15px;
+    outline:none;transition:border-color .2s,box-shadow .2s;
+  }
+  .search-input::placeholder{color:var(--dim);}
+  .search-input:focus{border-color:var(--coral);box-shadow:0 0 0 3px var(--coral-d);}
+  .search-input:disabled{opacity:.5;}
+  .search-btn{
+    background:var(--coral);color:#fff;border:none;border-radius:12px;
+    padding:14px 20px;font-size:14px;font-weight:600;cursor:pointer;
+    transition:opacity .2s,transform .1s;white-space:nowrap;
+    display:flex;align-items:center;gap:6px;
+  }
+  .search-btn:hover{opacity:.88;}
+  .search-btn:active{transform:scale(.97);}
+  .search-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{
+    background:var(--s1);border:1px solid var(--border);border-radius:20px;
+    padding:5px 13px;font-size:12px;color:var(--dim);cursor:pointer;
+    transition:all .2s;
+  }
+  .chip:hover{border-color:var(--coral);color:var(--coral);}
+
+  /* ─── Timeline ───────────────────────────────────── */
+  .timeline{display:flex;flex-direction:column;position:relative;}
+
+  .t-item{display:flex;gap:18px;align-items:flex-start;}
+
+  /* Left rail */
+  .t-rail{
+    display:flex;flex-direction:column;align-items:center;
+    flex-shrink:0;width:28px;padding-top:2px;
+  }
+
+  /* Dot */
+  .t-dot{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid var(--border2);background:var(--bg);
+    position:relative;z-index:2;flex-shrink:0;
+    transition:border-color .4s,background .4s,box-shadow .4s;
+  }
+  .t-dot::after{
+    content:'';position:absolute;inset:-5px;border-radius:50%;
+    border:1.5px solid transparent;
+    transition:border-color .4s;
+  }
+  .t-item.active .t-dot{
+    border-color:var(--coral);background:var(--coral);
+    box-shadow:0 0 0 4px var(--coral-d),0 0 12px var(--coral-g);
+  }
+  .t-item.active .t-dot::after{
+    border-color:var(--coral-g);
+    animation:ring-pulse 1.6s ease-out infinite;
+  }
+  @keyframes ring-pulse{
+    0%{transform:scale(1);opacity:.8;}
+    100%{transform:scale(2.2);opacity:0;}
+  }
+  .t-item.done .t-dot{
+    border-color:var(--green);background:var(--green);
+    box-shadow:0 0 8px rgba(34,197,94,.3);
+  }
+  .t-item.done .t-dot::after{animation:none;}
+
+  /* Connector line */
+  .t-connector{
+    width:2px;flex:1;background:var(--border);
+    position:relative;overflow:hidden;
+    min-height:24px;margin:0;
+  }
+  /* Fill bar */
+  .t-connector::after{
+    content:'';position:absolute;top:0;left:0;right:0;
+    height:0%;background:var(--green);
+    transition:height .7s ease;
+  }
+  .t-connector.filled::after{height:100%;}
+  /* Traveling dot */
+  .t-connector .traveler{
+    position:absolute;left:50%;transform:translateX(-50%);
+    width:7px;height:7px;border-radius:50%;
+    background:var(--coral);box-shadow:0 0 10px var(--coral);
+    top:-7px;opacity:0;
+  }
+  .t-connector.traveling .traveler{
+    animation:travel .65s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  @keyframes travel{
+    0%{top:-7px;opacity:0;}
+    10%{opacity:1;}
+    90%{opacity:1;}
+    100%{top:calc(100% + 7px);opacity:0;}
+  }
+
+  /* Content */
+  .t-content{flex:1;min-width:0;padding-bottom:40px;}
+  .t-header{
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:14px;min-height:20px;
+  }
+  .t-num{
+    font-size:11px;font-weight:700;font-family:"SF Mono",monospace;
+    color:var(--dim2);letter-spacing:.5px;
+    transition:color .3s;
+  }
+  .t-item.active .t-num{color:var(--coral);}
+  .t-item.done .t-num{color:var(--green);}
+  .t-title{
+    font-size:15px;font-weight:600;color:var(--dim);
+    transition:color .3s;
+  }
+  .t-item.active .t-title,.t-item.done .t-title{color:var(--text);}
+  .t-model{
+    margin-left:auto;font-family:"SF Mono",monospace;font-size:10px;
+    color:var(--dim);background:var(--s2);border:1px solid var(--border);
+    padding:3px 8px;border-radius:5px;letter-spacing:.2px;
+  }
+
+  /* ─── Doc grid (retrieve) ────────────────────────── */
+  .doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .doc-card{
+    background:var(--s1);border:1px solid var(--border);border-radius:10px;
+    padding:10px 12px;display:flex;flex-direction:column;gap:6px;
+    animation:card-in .3s ease;transition:border-color .2s;
+  }
+  .doc-card:hover{border-color:var(--border2);}
+  @keyframes card-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .doc-top{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;}
+  .lang{
+    font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;
+    letter-spacing:.5px;flex-shrink:0;
+  }
+  .lang-EN{background:var(--en-d);color:var(--en);}
+  .lang-ES{background:var(--es-d);color:var(--es);}
+  .lang-JA{background:var(--ja-d);color:var(--ja);}
+  .doc-text{
+    font-size:11px;color:var(--dim);line-height:1.45;
+    overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+  }
+  .score-row{display:flex;align-items:center;gap:7px;}
+  .score-track{flex:1;height:2px;background:var(--border2);border-radius:1px;}
+  .score-fill{height:100%;border-radius:1px;background:var(--coral);transition:width .5s ease;}
+  .score-fill.rel{background:var(--green);}
+  .score-val{font-size:10px;color:var(--dim);font-family:"SF Mono",monospace;width:32px;text-align:right;flex-shrink:0;}
+
+  /* ─── Rerank cards (full width, ranked) ─────────── */
+  .rank-list{display:flex;flex-direction:column;gap:8px;}
+  .rank-card{
+    background:var(--s1);border:1px solid var(--border);border-radius:10px;
+    padding:11px 14px;display:flex;align-items:center;gap:12px;
+    animation:card-in .3s ease;overflow:hidden;min-width:0;
+  }
+  .rank-num{
+    font-size:12px;font-weight:700;font-family:"SF Mono",monospace;
+    color:var(--dim2);width:18px;flex-shrink:0;
+  }
+  .rank-card:first-child .rank-num{color:var(--coral);}
+  .rank-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
+  .rank-text{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  .rank-score-row{display:flex;align-items:center;gap:7px;}
+
+  /* ─── Answer ─────────────────────────────────────── */
+  .answer-box{
+    background:var(--s1);border:1px solid var(--border);
+    border-radius:12px;padding:18px 20px;
+    transition:border-color .4s,box-shadow .4s;
+    min-height:80px;
+  }
+  .answer-box.active{
+    border-color:var(--coral);box-shadow:0 0 0 1px var(--coral-d),0 8px 30px rgba(249,115,22,.06);
+  }
+  .answer-box.done{border-color:var(--green);box-shadow:0 0 0 1px var(--green-d);}
+  #answer-text{
+    font-size:14px;line-height:1.75;color:var(--text);
+    white-space:pre-wrap;
+  }
+  .placeholder-text{color:var(--dim);font-size:13px;font-style:italic;}
+  .cursor{
+    display:inline-block;width:2px;height:15px;background:var(--coral);
+    margin-left:2px;vertical-align:middle;
+    animation:blink-cursor .9s step-end infinite;
+  }
+  @keyframes blink-cursor{50%{opacity:0;}}
+
+  /* Spinner */
+  .spin{
+    width:14px;height:14px;border-radius:50%;
+    border:2px solid var(--border2);border-top-color:var(--coral);
+    display:inline-block;animation:spin .7s linear infinite;
+    vertical-align:middle;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .empty-hint{font-size:12px;color:var(--dim2);font-style:italic;}
+
+  /* Source list in generate step */
+  .src-list{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+  .src-item{
+    display:flex;align-items:center;gap:8px;
+    font-size:11px;color:var(--dim);
+    background:var(--s2);border-radius:6px;padding:5px 10px;
+  }
+  .src-item .lang{font-size:9px;}
+
+  /* ─── Modal ──────────────────────────────────────── */
+  .modal-backdrop{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(7,7,13,.85);
+    backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+    animation:fade-in .25s ease;
+  }
+  .modal-backdrop.hiding{animation:fade-out .2s ease forwards;}
+  @keyframes fade-in{from{opacity:0;}to{opacity:1;}}
+  @keyframes fade-out{from{opacity:1;}to{opacity:0;}}
+
+  .modal{
+    background:var(--s1);border:1px solid var(--border2);
+    border-radius:16px;max-width:520px;width:100%;
+    padding:32px;position:relative;
+    animation:modal-up .3s cubic-bezier(.16,1,.3,1);
+    box-shadow:0 24px 80px rgba(0,0,0,.6);
+  }
+  @keyframes modal-up{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+
+  .modal-close{
+    position:absolute;top:16px;right:16px;
+    width:30px;height:30px;border-radius:50%;
+    background:var(--s2);border:1px solid var(--border2);
+    color:var(--dim);font-size:16px;line-height:1;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:background .2s,color .2s;
+  }
+  .modal-close:hover{background:var(--border2);color:var(--text);}
+
+  .modal-eyebrow{
+    font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+    color:var(--coral);margin-bottom:10px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .modal-eyebrow::before{
+    content:'';width:6px;height:6px;border-radius:50%;background:var(--coral);
+    animation:blink 2s ease-in-out infinite;
+  }
+  .modal h2{font-size:22px;font-weight:700;letter-spacing:-.5px;color:var(--text);margin-bottom:8px;}
+  .modal-lead{font-size:13px;color:var(--dim);line-height:1.65;margin-bottom:22px;}
+
+  .modal-steps{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+  .modal-step{
+    display:flex;align-items:flex-start;gap:12px;
+    background:var(--s2);border:1px solid var(--border);
+    border-radius:10px;padding:12px 14px;
+  }
+  .modal-step-num{
+    font-size:10px;font-weight:700;font-family:"SF Mono",monospace;
+    color:var(--coral);flex-shrink:0;padding-top:1px;
+  }
+  .modal-step-body{}
+  .modal-step-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;}
+  .modal-step-desc{font-size:12px;color:var(--dim);line-height:1.55;}
+  .modal-step-desc code{
+    font-family:"SF Mono",monospace;font-size:11px;
+    color:var(--coral);background:var(--coral-d);
+    padding:1px 5px;border-radius:3px;
+  }
+
+  .modal-insight{
+    background:var(--coral-d);border:1px solid var(--coral-g);
+    border-radius:10px;padding:12px 14px;margin-bottom:24px;
+    font-size:12px;color:var(--text);line-height:1.6;
+  }
+  .modal-insight strong{color:var(--coral);}
+
+  .modal-cta{
+    width:100%;background:var(--coral);color:#fff;border:none;
+    border-radius:10px;padding:13px;font-size:14px;font-weight:600;
+    cursor:pointer;transition:opacity .2s;
+  }
+  .modal-cta:hover{opacity:.88;}
+</style>
+</head>
+<body>
+
+<!-- Intro modal -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+    <div class="modal-eyebrow">Cohere Demo</div>
+    <h2 id="modal-title">Hey, I'm Priyanshu 👋</h2>
+    <p class="modal-lead">
+      I built this as a small project while applying to Cohere — a multilingual
+      RAG pipeline using Cohere's native model stack end to end. No external vector
+      database, no translation step, just the API doing its thing across three languages.
+    </p>
+
+    <div class="modal-steps">
+      <div class="modal-step">
+        <div class="modal-step-num">01</div>
+        <div class="modal-step-body">
+          <div class="modal-step-title">Embed &amp; Retrieve</div>
+          <div class="modal-step-desc">
+            15 documents (English, Spanish, Japanese) are embedded at startup using
+            <code>embed-multilingual-v3.0</code>. Your query is embedded the same way,
+            then top 5 are found by cosine similarity in numpy — no vector DB.
+          </div>
+        </div>
+      </div>
+      <div class="modal-step">
+        <div class="modal-step-num">02</div>
+        <div class="modal-step-body">
+          <div class="modal-step-title">Rerank</div>
+          <div class="modal-step-desc">
+            The top 5 are passed to <code>rerank-multilingual-v3.0</code>, which reads
+            the query and each document together for a more precise relevance score.
+            Top 3 are kept as context.
+          </div>
+        </div>
+      </div>
+      <div class="modal-step">
+        <div class="modal-step-num">03</div>
+        <div class="modal-step-body">
+          <div class="modal-step-title">Generate</div>
+          <div class="modal-step-desc">
+            <code>command-r-plus-08-2024</code> generates a grounded answer using the
+            3 reranked documents as context, streamed back token by token.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-insight">
+      <strong>The fun part:</strong> ask a question in English and watch a Japanese or
+      Spanish document come up as the top result — the embedding model maps all languages
+      into one shared space. Try the suggestion chips to see it happen.
+    </div>
+
+    <button class="modal-cta" onclick="closeModal()">Let's go →</button>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag"><span></span>Cohere Demo</div>
+    <h1>Multilingual <em>RAG</em></h1>
+    <p>Ask in any language. Retrieves across English, Spanish &amp; Japanese<br>using a shared embedding space — no translation step needed.</p>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <div class="search-row">
+      <input class="search-input" id="query-input" type="text"
+        placeholder="How does the on-call incident process work?" />
+      <button class="search-btn" id="search-btn" onclick="runQuery()">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M1 8h14M9 2l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Search
+      </button>
+    </div>
+    <div class="chips">
+      <span class="chip" onclick="setQ(this)">How does the on-call incident process work?</span>
+      <span class="chip" onclick="setQ(this)">What security model is used for internal APIs?</span>
+      <span class="chip" onclick="setQ(this)">How is log retention handled for compliance?</span>
+      <span class="chip" onclick="setQ(this)">Explain the ML model deployment pipeline</span>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline">
+
+    <!-- Step 1 -->
+    <div class="t-item" id="step-1">
+      <div class="t-rail">
+        <div class="t-dot" id="dot-1"></div>
+        <div class="t-connector" id="conn-1"><div class="traveler"></div></div>
+      </div>
+      <div class="t-content">
+        <div class="t-header">
+          <span class="t-num">01</span>
+          <span class="t-title">Embed &amp; Retrieve</span>
+          <span class="t-model">embed-multilingual-v3.0</span>
+        </div>
+        <div id="body-1"><p class="empty-hint">Top 5 candidates by cosine similarity</p></div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="t-item" id="step-2">
+      <div class="t-rail">
+        <div class="t-dot" id="dot-2"></div>
+        <div class="t-connector" id="conn-2"><div class="traveler"></div></div>
+      </div>
+      <div class="t-content">
+        <div class="t-header">
+          <span class="t-num">02</span>
+          <span class="t-title">Rerank</span>
+          <span class="t-model">rerank-multilingual-v3.0</span>
+        </div>
+        <div id="body-2"><p class="empty-hint">Top 3 by cross-encoder relevance score</p></div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="t-item" id="step-3">
+      <div class="t-rail">
+        <div class="t-dot" id="dot-3"></div>
+      </div>
+      <div class="t-content">
+        <div class="t-header">
+          <span class="t-num">03</span>
+          <span class="t-title">Generate</span>
+          <span class="t-model">command-r-plus-08-2024</span>
+        </div>
+        <div id="body-3">
+          <div class="answer-box" id="answer-box">
+            <div id="answer-text"><span class="placeholder-text">Grounded answer will stream here</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function closeModal() {
+  const bd = document.getElementById('modal-backdrop');
+  bd.classList.add('hiding');
+  bd.addEventListener('animationend', () => bd.remove(), {once:true});
+}
+// Close on backdrop click
+document.getElementById('modal-backdrop').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+// Close on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('modal-backdrop')) closeModal();
+});
+
+const inp = document.getElementById('query-input');
+const btn = document.getElementById('search-btn');
+
+inp.addEventListener('keydown', e => { if (e.key === 'Enter') runQuery(); });
+
+function setQ(el) { inp.value = el.textContent; inp.focus(); }
+
+function langClass(l) { return `lang lang-${l}`; }
+
+function scoreBar(val, maxVal, isRel) {
+  const pct = Math.min((val / maxVal) * 100, 100);
+  const cls = isRel ? 'score-fill rel' : 'score-fill';
+  return `<div class="score-row">
+    <div class="score-track"><div class="${cls}" style="width:${pct}%"></div></div>
+    <div class="score-val">${val.toFixed(3)}</div>
+  </div>`;
+}
+
+function docCard(doc) {
+  const short = doc.text.length > 90 ? doc.text.slice(0,90)+'…' : doc.text;
+  return `<div class="doc-card" title="${doc.text.replace(/"/g,'&quot;')}">
+    <div class="doc-top">
+      <span class="${langClass(doc.lang)}">${doc.lang}</span>
+      <span class="doc-text">${short}</span>
+    </div>
+    ${scoreBar(doc.score, 1, false)}
+  </div>`;
+}
+
+function rankCard(doc, i) {
+  const short = doc.text.length > 110 ? doc.text.slice(0,110)+'…' : doc.text;
+  const maxRel = 1;
+  return `<div class="rank-card" title="${doc.text.replace(/"/g,'&quot;')}">
+    <div class="rank-num">#${i+1}</div>
+    <div class="rank-body">
+      <div class="doc-top">
+        <span class="${langClass(doc.lang)}">${doc.lang}</span>
+        <span class="rank-text">${short}</span>
+      </div>
+      <div class="rank-score-row">
+        <div class="score-track" style="flex:1"><div class="score-fill rel" style="width:${Math.min(doc.relevance*100,100)}%"></div></div>
+        <div class="score-val">${doc.relevance.toFixed(3)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function setState(stepId, state) {
+  const el = document.getElementById(stepId);
+  el.className = `t-item ${state}`;
+}
+
+// Animation only — no state changes in the callback.
+// State advances immediately when SSE data arrives; travel is cosmetic.
+function playTravel(connId) {
+  const conn = document.getElementById(connId);
+  conn.classList.remove('filled', 'traveling');
+  // force reflow so re-adding traveling restarts the animation
+  void conn.offsetWidth;
+  conn.classList.add('traveling');
+  setTimeout(() => {
+    conn.classList.remove('traveling');
+    conn.classList.add('filled');
+  }, 700);
+}
+
+function reset() {
+  ['step-1','step-2','step-3'].forEach(id => document.getElementById(id).className = 't-item');
+  ['conn-1','conn-2'].forEach(id => {
+    const c = document.getElementById(id);
+    c.classList.remove('filled','traveling');
+  });
+  document.getElementById('body-1').innerHTML = '<p class="empty-hint">Top 5 candidates by cosine similarity</p>';
+  document.getElementById('body-2').innerHTML = '<p class="empty-hint">Top 3 by cross-encoder relevance score</p>';
+  document.getElementById('answer-text').innerHTML = '<span class="placeholder-text">Grounded answer will stream here</span>';
+  document.getElementById('answer-box').className = 'answer-box';
+}
+
+function runQuery() {
+  const q = inp.value.trim();
+  if (!q) return;
+
+  reset();
+  btn.disabled = true;
+  inp.disabled = true;
+
+  setState('step-1', 'active');
+  document.getElementById('body-1').innerHTML = '<span class="spin"></span>';
+
+  const src = new EventSource(`/api/query?q=${encodeURIComponent(q)}`);
+
+  src.onmessage = e => {
+    const d = JSON.parse(e.data);
+
+    if (d.type === 'retrieve') {
+      setState('step-1', 'done');
+      document.getElementById('body-1').innerHTML =
+        `<div class="doc-grid">${d.docs.map(docCard).join('')}</div>`;
+      // State advances immediately — animation is cosmetic only
+      setState('step-2', 'active');
+      document.getElementById('body-2').innerHTML = '<span class="spin"></span>';
+      playTravel('conn-1');
+    }
+
+    if (d.type === 'rerank') {
+      setState('step-2', 'done');
+      document.getElementById('body-2').innerHTML =
+        `<div class="rank-list">${d.docs.map((doc,i) => rankCard(doc,i)).join('')}</div>`;
+
+      const srcHtml = `<div class="src-list">${d.docs.map((doc,i) =>
+        `<div class="src-item"><span class="${langClass(doc.lang)}">${doc.lang}</span>Source ${i+1} — ${doc.text.slice(0,60)}…</div>`
+      ).join('')}</div>`;
+
+      // State advances immediately — animation is cosmetic only
+      setState('step-3', 'active');
+      document.getElementById('answer-box').className = 'answer-box active';
+      document.getElementById('answer-text').innerHTML = srcHtml + '<span class="cursor"></span>';
+      playTravel('conn-2');
+    }
+
+    if (d.type === 'token') {
+      const el = document.getElementById('answer-text');
+      const cursor = el.querySelector('.cursor');
+      if (cursor) {
+        el.insertBefore(document.createTextNode(d.text), cursor);
+      } else {
+        el.appendChild(document.createTextNode(d.text));
+      }
+    }
+
+    if (d.type === 'error') {
+      src.close();
+      document.getElementById('answer-text').innerHTML =
+        `<span style="color:#f43f5e;font-size:13px;">Error: ${d.message}</span>`;
+      document.getElementById('answer-box').className = 'answer-box';
+      btn.disabled = false;
+      inp.disabled = false;
+      return;
+    }
+
+    if (d.type === 'done') {
+      src.close();
+      const el = document.getElementById('answer-text');
+      const cursor = el.querySelector('.cursor');
+      if (cursor) cursor.remove();
+      document.getElementById('answer-box').className = 'answer-box done';
+      setState('step-3', 'done');
+      btn.disabled = false;
+      inp.disabled = false;
+      inp.focus();
+    }
+  };
+
+  src.onerror = () => {
+    src.close();
+    document.getElementById('answer-text').innerHTML =
+      '<span style="color:#f43f5e;font-size:13px;">Connection error — check server logs.</span>';
+    document.getElementById('answer-box').className = 'answer-box';
+    btn.disabled = false;
+    inp.disabled = false;
+  };
+}
+</script>
+</body>
+</html>

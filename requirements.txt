@@ -1,0 +1,4 @@
+cohere==7.0.4
+fastapi==0.137.1
+uvicorn==0.49.0
+numpy==2.4.4
