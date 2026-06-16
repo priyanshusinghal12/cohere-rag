@@ -1,0 +1,19 @@
+railway.json
+  s_19c85e5c0ecc09::t_73475527ba74b6 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "d41f2f13379cc164ccf1e50645191ae037fdc29a",
+  "prompts": {},
+  "sessions": {
+    "s_19c85e5c0ecc09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0059fba-3e02-48c1-929d-9056d3b1ffcb",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "priyanshusinghal12 <priyanshu.singhal@dialpad.com>"
+    }
+  }
+}
