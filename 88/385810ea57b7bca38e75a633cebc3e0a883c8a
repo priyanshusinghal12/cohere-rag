@@ -1,0 +1,32 @@
+index.html
+  s_19c85e5c0ecc09::t_16b0906c7a8240 700-703
+  s_19c85e5c0ecc09::t_b6267a61b982ad 263,265,272
+  s_19c85e5c0ecc09::t_1496f6e16f10ae 72,80-84,86-89
+  s_19c85e5c0ecc09::t_a42b978d396cd4 743-744
+  s_19c85e5c0ecc09::t_710c4f62bf24da 639
+  s_19c85e5c0ecc09::t_352a64492589ec 345
+  s_19c85e5c0ecc09::t_f34c495ff3213c 450-467,471-472,474-491,494-522,524,528-533,537-538
+  s_19c85e5c0ecc09::t_13401701b9ea61 359
+  s_19c85e5c0ecc09::t_e310b1247f5420 627-628,630,636-638,640,642-643
+  s_19c85e5c0ecc09::t_bc567933a48f32 41,43,45,48,52,60-61,64,67-71,73-79,85,90-94
+  s_19c85e5c0ecc09::t_36f89235859f0f 536
+  s_19c85e5c0ecc09::t_519bc5ad79f43e 677-681,684,694-699,704,716-722
+  s_19c85e5c0ecc09::t_8773d5acf9b398 683,685-689
+  s_19c85e5c0ecc09::t_d9e9ef3859e2f2 369
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "88385810ea57b7bca38e75a633cebc3e0a883c8a",
+  "prompts": {},
+  "sessions": {
+    "s_19c85e5c0ecc09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0059fba-3e02-48c1-929d-9056d3b1ffcb",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "priyanshusinghal12 <priyanshu.singhal@dialpad.com>"
+    }
+  }
+}
