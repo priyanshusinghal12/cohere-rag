@@ -39,7 +39,7 @@ def cosine_similarity(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 def embed(co: cohere.Client, texts: list[str], input_type: str) -> np.ndarray:
     resp = co.embed(
         texts=texts,
-        model="embed-multilingual-v3.0",
+        model="embed-v4.0",
         input_type=input_type,
     )
     return np.array(resp.embeddings)
@@ -67,11 +67,11 @@ def run(query: str) -> None:
     for i, doc in enumerate(candidates):
         print(f"  [{i+1}] ({doc['lang']}, score={scores[top5_indices[i]]:.3f}) {doc['text'][:80]}...")
 
-    print("\nReranking with rerank-multilingual-v3.0...")
+    print("\nReranking with rerank-v4.0-pro...")
     rerank_resp = co.rerank(
         query=query,
         documents=[d["text"] for d in candidates],
-        model="rerank-multilingual-v3.0",
+        model="rerank-v4.0-pro",
         top_n=3,
     )
     reranked = [(candidates[r.index], r.relevance_score) for r in rerank_resp.results]
@@ -91,9 +91,9 @@ def run(query: str) -> None:
         f"Context:\n{context}"
     )
 
-    print("\nGenerating answer with Command R+...")
+    print("\nGenerating answer with Command A+...")
     chat_resp = co.chat(
-        model="command-r-plus-08-2024",
+        model="command-a-plus-05-2026",
         message=query,
         preamble=system_prompt,
     )

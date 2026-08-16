@@ -52,7 +52,7 @@ async def lifespan(app: FastAPI):
     print("Embedding documents on startup...")
     resp = co.embed(
         texts=[d["text"] for d in DOCUMENTS],
-        model="embed-multilingual-v3.0",
+        model="embed-v4.0",
         input_type="search_document",
     )
     doc_embeddings = np.array(resp.embeddings)
@@ -75,7 +75,7 @@ def sse(payload: dict) -> str:
 def stream_query(query: str) -> Iterator[str]:
     try:
         # Step 1 — embed query + retrieve
-        q_resp = co.embed(texts=[query], model="embed-multilingual-v3.0", input_type="search_query")
+        q_resp = co.embed(texts=[query], model="embed-v4.0", input_type="search_query")
         q_emb = np.array(q_resp.embeddings[0])
         scores = cosine_similarity(doc_embeddings, q_emb)
         top5_idx = np.argsort(scores)[::-1][:5]
@@ -89,7 +89,7 @@ def stream_query(query: str) -> Iterator[str]:
         rerank_resp = co.rerank(
             query=query,
             documents=[d["text"] for d in candidates],
-            model="rerank-multilingual-v3.0",
+            model="rerank-v4.0-pro",
             top_n=3,
         )
         reranked = [
@@ -109,7 +109,7 @@ def stream_query(query: str) -> Iterator[str]:
             "Always respond in English, regardless of what language the context documents are written in.\n\n"
             f"Context:\n{context}"
         )
-        for event in co.chat_stream(model="command-r-plus-08-2024", message=query, preamble=preamble):
+        for event in co.chat_stream(model="command-a-plus-05-2026", message=query, preamble=preamble):
             if event.event_type == "text-generation":
                 yield sse({"type": "token", "text": event.text})
 

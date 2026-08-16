@@ -4,22 +4,22 @@ A multilingual Retrieval-Augmented Generation pipeline with a live streaming UI,
 
 ## What it shows
 
-An English query can surface Spanish and Japanese documents as the top results — because `embed-multilingual-v3.0` maps all languages into a single shared semantic space. No translation step. The UI makes this visible in real time.
+An English query can surface Spanish and Japanese documents as the top results — because `embed-v4.0` maps all languages into a single shared semantic space. No translation step. The UI makes this visible in real time.
 
 ```
 User query (any language)
        │
        ▼
-embed-multilingual-v3.0   ← embeds query + 15 docs (EN/ES/JA) at startup
+embed-v4.0                ← embeds query + 15 docs (EN/ES/JA) at startup
        │
        ▼
 Cosine similarity (numpy) ← top 5 candidates, no vector DB needed
        │
        ▼
-rerank-multilingual-v3.0  ← reranks to top 3 by precise relevance score
+rerank-v4.0-pro            ← reranks to top 3 by precise relevance score
        │
        ▼
-command-r-plus-08-2024 (streaming) ← generates grounded answer, streamed token-by-token
+command-a-plus-05-2026 (streaming) ← generates grounded answer, streamed token-by-token
        │
        ▼
 Live UI: pipeline lights up step by step, answer streams in
@@ -62,8 +62,8 @@ These are chosen to show cross-lingual retrieval — an English question surface
 
 | Choice | Reason |
 |--------|--------|
-| `embed-multilingual-v3.0` with `input_type` | Separate query/document input types improve retrieval quality in v3 models |
+| `embed-v4.0` with `input_type` | Separate query/document input types improve retrieval quality |
 | Numpy cosine similarity | No vector DB needed for small corpora — keeps the demo self-contained |
-| `rerank-multilingual-v3.0` | Second-stage reranker applies a stronger relevance signal than embedding distance alone |
-| `command-r-plus-08-2024` with `preamble` | Best Cohere model for grounded RAG; preamble injects context without polluting chat history |
+| `rerank-v4.0-pro` | Second-stage reranker applies a stronger relevance signal than embedding distance alone. Rerank 4.0 collapsed the old English/multilingual split into one multilingual model, offered in `fast`/`pro` variants |
+| `command-a-plus-05-2026` with `preamble` | Cohere's flagship model for grounded RAG; preamble injects context without polluting chat history |
 | SSE streaming | `chat_stream` + `StreamingResponse` + `EventSource` — answer appears token-by-token |
