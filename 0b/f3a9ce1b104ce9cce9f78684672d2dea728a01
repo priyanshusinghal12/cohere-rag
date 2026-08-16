@@ -1,0 +1,34 @@
+main.py
+  s_088a4f080a40c5::t_168ebd1bfdefb4 51,57,59
+  s_088a4f080a40c5::t_1511918815ac51 79-80
+  s_088a4f080a40c5::t_f70f38c86a626f 107,113-119
+  s_088a4f080a40c5::t_4aa2dadc579fac 35
+rag_demo.py
+  s_088a4f080a40c5::t_b6157ea7cf8245 54
+  s_088a4f080a40c5::t_15a5527c1df703 39,44,46
+  s_088a4f080a40c5::t_6fea2071a93476 98-101,107
+index.html
+  s_088a4f080a40c5::t_99b4c4b09f7a49 504
+  s_088a4f080a40c5::t_5dec649a7bacb8 488
+  s_088a4f080a40c5::t_785580c57f925b 534
+  s_088a4f080a40c5::t_cc31ea801c4eaf 412
+  s_088a4f080a40c5::t_c6d0ca692ade23 402
+  s_088a4f080a40c5::t_b97e867a30f0a1 519
+  s_088a4f080a40c5::t_7503bdab639138 423
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "0bf3a9ce1b104ce9cce9f78684672d2dea728a01",
+  "prompts": {},
+  "sessions": {
+    "s_088a4f080a40c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8be13258-5e7b-452f-a038-5f2ca50c8526",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "priyanshusinghal12 <priyanshu.singhal@dialpad.com>"
+    }
+  }
+}
