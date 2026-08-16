@@ -399,7 +399,7 @@
           <div class="modal-step-title">Embed &amp; Retrieve</div>
           <div class="modal-step-desc">
             15 documents (English, Spanish, Japanese) are embedded at startup using
-            <code>embed-multilingual-v3.0</code>. Your query is embedded the same way,
+            <code>embed-v4.0</code>. Your query is embedded the same way,
             then top 5 are found by cosine similarity in numpy — no vector DB.
           </div>
         </div>
@@ -409,7 +409,7 @@
         <div class="modal-step-body">
           <div class="modal-step-title">Rerank</div>
           <div class="modal-step-desc">
-            The top 5 are passed to <code>rerank-multilingual-v3.0</code>, which reads
+            The top 5 are passed to <code>rerank-v4.0-pro</code>, which reads
             the query and each document together for a more precise relevance score.
             Top 3 are kept as context.
           </div>
@@ -420,7 +420,7 @@
         <div class="modal-step-body">
           <div class="modal-step-title">Generate</div>
           <div class="modal-step-desc">
-            <code>command-r-plus-08-2024</code> generates a grounded answer using the
+            <code>command-a-plus-05-2026</code> generates a grounded answer using the
             3 reranked documents as context, streamed back token by token.
           </div>
         </div>
@@ -485,7 +485,7 @@
             <div class="t-header">
               <span class="t-num">01</span>
               <span class="t-title">Embed &amp; Retrieve</span>
-              <span class="t-model">embed-multilingual-v3.0</span>
+              <span class="t-model">embed-v4.0</span>
             </div>
             <div id="body-1"><p class="empty-hint">Top 5 by cosine similarity</p></div>
           </div>
@@ -501,7 +501,7 @@
             <div class="t-header">
               <span class="t-num">02</span>
               <span class="t-title">Rerank</span>
-              <span class="t-model">rerank-multilingual-v3.0</span>
+              <span class="t-model">rerank-v4.0-pro</span>
             </div>
             <div id="body-2"><p class="empty-hint">Top 3 by relevance score</p></div>
           </div>
@@ -516,7 +516,7 @@
             <div class="t-header">
               <span class="t-num">03</span>
               <span class="t-title">Generate</span>
-              <span class="t-model">command-r-plus-08-2024</span>
+              <span class="t-model">command-a-plus-05-2026</span>
             </div>
             <div id="body-3"><p class="empty-hint">Context sources</p></div>
           </div>
@@ -531,7 +531,7 @@
         <div class="right-header">
           <span class="t-num" id="r-num">03</span>
           <span class="t-title" id="r-title">Answer</span>
-          <span class="t-model">command-r-plus-08-2024</span>
+          <span class="t-model">command-a-plus-05-2026</span>
         </div>
         <div id="answer-sources"></div>
         <div class="answer-box" id="answer-box">

@@ -32,7 +32,7 @@ DOCUMENTS = [
     {"id": "ja-5", "lang": "JA", "text": "コンテナイメージはECRで管理されており、Trivyによる脆弱性スキャンがCI/CDパイプラインに組み込まれています。Critical以上の脆弱性が検出された場合はデプロイが自動でブロックされます。"},
 ]
 
-co: cohere.Client | None = None
+co: cohere.ClientV2 | None = None
 doc_embeddings: np.ndarray | None = None
 
 
@@ -48,14 +48,15 @@ async def lifespan(app: FastAPI):
     api_key = os.environ.get("COHERE_API_KEY")
     if not api_key:
         raise RuntimeError("COHERE_API_KEY environment variable not set.")
-    co = cohere.Client(api_key)
+    co = cohere.ClientV2(api_key)
     print("Embedding documents on startup...")
     resp = co.embed(
         texts=[d["text"] for d in DOCUMENTS],
         model="embed-v4.0",
         input_type="search_document",
+        embedding_types=["float"],
     )
-    doc_embeddings = np.array(resp.embeddings)
+    doc_embeddings = np.array(resp.embeddings.float)
     print(f"Ready — {len(DOCUMENTS)} documents embedded.")
     yield
 
@@ -75,8 +76,8 @@ def sse(payload: dict) -> str:
 def stream_query(query: str) -> Iterator[str]:
     try:
         # Step 1 — embed query + retrieve
-        q_resp = co.embed(texts=[query], model="embed-v4.0", input_type="search_query")
-        q_emb = np.array(q_resp.embeddings[0])
+        q_resp = co.embed(texts=[query], model="embed-v4.0", input_type="search_query", embedding_types=["float"])
+        q_emb = np.array(q_resp.embeddings.float[0])
         scores = cosine_similarity(doc_embeddings, q_emb)
         top5_idx = np.argsort(scores)[::-1][:5]
         candidates = [
@@ -103,15 +104,19 @@ def stream_query(query: str) -> Iterator[str]:
             f"[Source {i+1} — {d['lang']}]: {d['text']}"
             for i, d in enumerate(reranked)
         )
-        preamble = (
+        system_prompt = (
             "You are a helpful enterprise technical assistant. "
             "Answer using only the provided context. "
             "Always respond in English, regardless of what language the context documents are written in.\n\n"
             f"Context:\n{context}"
         )
-        for event in co.chat_stream(model="command-a-plus-05-2026", message=query, preamble=preamble):
-            if event.event_type == "text-generation":
-                yield sse({"type": "token", "text": event.text})
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": query},
+        ]
+        for event in co.chat_stream(model="command-a-plus-05-2026", messages=messages):
+            if event.type == "content-delta":
+                yield sse({"type": "token", "text": event.delta.message.content.text})
 
         yield sse({"type": "done"})
 

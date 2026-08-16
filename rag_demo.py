@@ -36,13 +36,14 @@ def cosine_similarity(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return a_norm @ b_norm
 
 
-def embed(co: cohere.Client, texts: list[str], input_type: str) -> np.ndarray:
+def embed(co: cohere.ClientV2, texts: list[str], input_type: str) -> np.ndarray:
     resp = co.embed(
         texts=texts,
         model="embed-v4.0",
         input_type=input_type,
+        embedding_types=["float"],
     )
-    return np.array(resp.embeddings)
+    return np.array(resp.embeddings.float)
 
 
 def run(query: str) -> None:
@@ -50,7 +51,7 @@ def run(query: str) -> None:
     if not api_key:
         sys.exit("Error: COHERE_API_KEY environment variable not set.")
 
-    co = cohere.Client(api_key)
+    co = cohere.ClientV2(api_key)
 
     print(f"\nQuery: {query}\n")
     print("Embedding documents...")
@@ -94,14 +95,16 @@ def run(query: str) -> None:
     print("\nGenerating answer with Command A+...")
     chat_resp = co.chat(
         model="command-a-plus-05-2026",
-        message=query,
-        preamble=system_prompt,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": query},
+        ],
     )
 
     print("\n" + "=" * 60)
     print("ANSWER")
     print("=" * 60)
-    print(chat_resp.text)
+    print(chat_resp.message.content[0].text)
     print("\nSources used:")
     for i, (doc, score) in enumerate(reranked):
         print(f"  [{i+1}] {doc['id']} ({doc['lang']}) — relevance {score:.3f}")
