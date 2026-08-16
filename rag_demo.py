@@ -104,7 +104,8 @@ def run(query: str) -> None:
     print("\n" + "=" * 60)
     print("ANSWER")
     print("=" * 60)
-    print(chat_resp.message.content[0].text)
+    answer = next(c.text for c in chat_resp.message.content if c.type == "text")
+    print(answer)
     print("\nSources used:")
     for i, (doc, score) in enumerate(reranked):
         print(f"  [{i+1}] {doc['id']} ({doc['lang']}) — relevance {score:.3f}")

@@ -116,7 +116,9 @@ def stream_query(query: str) -> Iterator[str]:
         ]
         for event in co.chat_stream(model="command-a-plus-05-2026", messages=messages):
             if event.type == "content-delta":
-                yield sse({"type": "token", "text": event.delta.message.content.text})
+                text = event.delta.message.content.text
+                if text:
+                    yield sse({"type": "token", "text": text})
 
         yield sse({"type": "done"})
 
