@@ -1,0 +1,29 @@
+README.md
+  s_088a4f080a40c5::t_79a928833ae425 7,13,19,22
+  s_088a4f080a40c5::t_83efafcd71d684 65,67-68
+main.py
+  s_088a4f080a40c5::t_23c1af715fc99c 92
+  s_088a4f080a40c5::t_812259bbc5189d 112
+  s_088a4f080a40c5::t_87645c042060e4 55
+  s_088a4f080a40c5::t_22f72be18d1527 78
+rag_demo.py
+  s_088a4f080a40c5::t_1a0bb9e4fe2c19 94,96
+  s_088a4f080a40c5::t_9daea648b05fa1 42
+  s_088a4f080a40c5::t_c1b18f120a1654 70,74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "1473f1476cd339b3d6d1bf3c90f16a497f77a256",
+  "prompts": {},
+  "sessions": {
+    "s_088a4f080a40c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8be13258-5e7b-452f-a038-5f2ca50c8526",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "priyanshusinghal12 <priyanshu.singhal@dialpad.com>"
+    }
+  }
+}
