@@ -1,0 +1,21 @@
+main.py
+  s_088a4f080a40c5::t_7d33fdd556a160 119-121
+rag_demo.py
+  s_088a4f080a40c5::t_66412b450211c5 107-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "2a34dc9df5f06c732947ed2b43b52d106087301c",
+  "prompts": {},
+  "sessions": {
+    "s_088a4f080a40c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8be13258-5e7b-452f-a038-5f2ca50c8526",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "priyanshusinghal12 <priyanshu.singhal@dialpad.com>"
+    }
+  }
+}
